@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>mhsjeps - Full Shake Studio</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        /* --- 1. BACKGROUND --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        @keyframes bgMove { 0% { background-position: 0 0; } 100% { background-position: 100px 100px; } }
+        body { 
+            background-color: #f4e4bc; 
+            background-image: url('https://www.transparenttextures.com/patterns/stardust.png'); 
+            animation: bgMove 30s linear infinite;
+            font-family: 'Courier New', monospace; 
+            display: flex; flex-direction: column; align-items: center; 
+            min-height: 100vh; padding: 10px; 
+        }
+
+        /* --- 2. SEMUA ANIMASI SHAKE --- */
+        @keyframes universalShake {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(1.5px, 1px) rotate(1deg); }
+            50% { transform: translate(-1px, -1.5px) rotate(-1deg); }
+            75% { transform: translate(-1.5px, 1px) rotate(1deg); }
+            100% { transform: translate(0, 0) rotate(0deg); }
+        }
+
+        /* Terapkan Shake ke SEMUA ICON, TOMBOL, & FRAME saat Hover */
+        .cat-top:hover, 
+        .layout-btn:hover, 
+        .color-dot:hover, 
+        .filter-btn:hover, 
+        .main-btn:hover, 
+        .cam-frame:hover, 
+        .strip-container:hover {
+            animation: universalShake 0.3s infinite ease-in-out;
+            cursor: pointer;
+        }
+
+        /* --- 3. HEADER DENGAN KUCING --- */
+        .header-wrapper { text-align: center; margin: 15px 0 25px 0; }
+        .title-row { display: flex; align-items: center; justify-content: center; gap: 15px; }
+        header h1 { font-family: 'Georgia', serif; font-size: 2.8rem; color: #8b4513; border-bottom: 4px double #8b4513; line-height: 1; }
+        
+        .cat-top { width: 38px; height: 28px; background: #4a3b2a; border-radius: 12px 12px 4px 4px; position: relative; transition: 0.2s; }
+        .cat-top::before, .cat-top::after { content: ''; position: absolute; top: -8px; border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 12px solid #4a3b2a; }
+        .cat-top::before { left: 3px; transform: rotate(-15deg); } .cat-top::after { right: 3px; transform: rotate(15deg); }
+        .eye { width: 4px; height: 4px; background: white; border-radius: 50%; position: absolute; top: 10px; }
+
+        /* --- 4. CONTAINER UTAMA --- */
+        .main-container { display: flex; gap: 20px; justify-content: center; align-items: flex-start; width: 100%; max-width: 1250px; }
+        .cam-box { flex: 0 0 520px; text-align: center; }
+        .cam-frame { background: #5d4037; padding: 12px; border: 6px solid #4e342e; position: relative; box-shadow: 8px 8px 0 rgba(0,0,0,0.1); transition: 0.2s; }
+        video { width: 490px; height: 368px; transform: scaleX(-1); background: #000; display: block; }
+        #flash { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: white; opacity: 0; pointer-events: none; z-index: 20; }
+        .flash-active { animation: flashAnim 0.3s ease-out; }
+        @keyframes flashAnim { 0% { opacity: 0.8; } 100% { opacity: 0; } }
+        #countdown { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #fff; font-size: 80px; font-weight: bold; z-index: 10; text-shadow: 2px 2px 10px rgba(0,0,0,0.5); }
+
+        /* --- 5. SIDEBAR KONTROL --- */
+        .sidebar-controls { display: flex; flex-direction: column; gap: 12px; background: rgba(255,255,255,0.4); padding: 15px; border-radius: 12px; width: 210px; backdrop-filter: blur(5px); border: 1px solid rgba(139, 69, 19, 0.2); }
+        .control-group { text-align: center; }
+        .control-label { font-size: 10px; font-weight: bold; color: #8b4513; margin-bottom: 8px; border-bottom: 1px solid #8b4513; padding-bottom: 2px; }
+        .layout-grid-btn { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+        .layout-btn { padding: 5px; background: #fff; border: 1px solid #4a3b2a; font-size: 9px; font-weight: bold; transition: 0.1s; }
+        .color-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; justify-items: center; }
+        .color-dot { width: 24px; height: 24px; border-radius: 50%; border: 1px solid #4a3b2a; transition: 0.1s; }
+
+        /* --- 6. PHOTO STRIP LAYOUTS --- */
+        .strip-container { 
+            background: white; padding: 20px 15px; border: 1px solid #ddd;
+            display: grid; gap: 8px; width: 170px; min-height: 400px;
+            box-shadow: 5px 5px 15px rgba(0,0,0,0.05); transition: 0.2s;
+        }
+        .layout-classic { grid-template-columns: 1fr; width: 170px; }
+        .layout-2x2 { grid-template-columns: 1fr 1fr; width: 260px; }
+        .layout-big1-small3 { grid-template-areas: "a a a" "b c d"; grid-template-columns: repeat(3, 1fr); width: 280px; }
+        .layout-wide { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; width: 320px; }
+        .layout-triple-v { grid-template-columns: repeat(3, 1fr); width: 300px; }
+        .layout-focus { grid-template-areas: "a b" "a c"; grid-template-columns: 1.5fr 1fr; width: 260px; }
+
+        .strip-frame { background: #eee; border: 1px solid #ccc; overflow: hidden; height: 105px; position: relative; }
+        .strip-frame img { width: 100%; height: 100%; object-fit: cover; }
+
+        .strip-footer { grid-column: 1 / -1; text-align: center; margin-top: 15px; }
+        .slogan-box { display: inline-block; border-top: 3px double #8b4513; border-bottom: 3px double #8b4513; padding: 4px 10px; margin-bottom: 8px; }
+        .slogan-text { display: block; font-size: 10px; font-weight: bold; color: #8b4513; }
+        .mhs-text { display: block; font-family: 'Georgia', serif; font-weight: bold; font-size: 16px; color: #8b4513; }
+
+        /* Buttons */
+        .main-btn { padding: 10px 20px; border: 3px solid #4a3b2a; background: #a95c47; color: white; font-weight: bold; transition: 0.2s; }
+        .filter-btn { padding: 4px 10px; font-size: 10px; border: 1px solid #8b4513; background: #fff; transition: 0.1s; }
+        .filter-btn.active { background: #8b4513; color: #fff; }
+    </style>
+</head>
+<body>
+
+    <div class="header-wrapper">
+        <div class="title-row">
+            <div class="cat-top"><div class="eye" style="left:10px;"></div><div class="eye" style="right:10px;"></div></div>
+            <header><h1>MHSJEPS</h1></header>
+            <div class="cat-top"><div class="eye" style="left:10px;"></div><div class="eye" style="right:10px;"></div></div>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <div class="cam-box">
+            <div class="cam-frame">
+                <div id="flash"></div>
+                <div id="countdown"></div>
+                <video id="video" autoplay playsinline></video>
+            </div>
+            <div style="display: flex; gap: 5px; justify-content: center; margin-top: 10px;">
+                <button class="filter-btn active" onclick="setFilter('none', this)">Normal</button>
+                <button class="filter-btn" onclick="setFilter('grayscale(100%)', this)">B&W</button>
+                <button class="filter-btn" onclick="setFilter('sepia(100%)', this)">Sepia</button>
+                <button class="filter-btn" onclick="setFilter('contrast(120%) brightness(90%) sepia(30%)', this)">Retro</button>
+            </div>
+            <p id="sessionInfo" style="margin-top:15px; font-weight:bold; color:#8b4513;">Siap memotret Foto ke-1</p>
+            <div style="margin-top: 15px; display: flex; gap: 10px; justify-content: center;">
+                <button class="main-btn" id="snapBtn" onclick="takePhoto()">📸 AMBIL FOTO</button>
+                <button class="main-btn" style="background:#7f8c8d" onclick="resetAll()">🔄 RESET</button>
+            </div>
+        </div>
+
+        <div class="sidebar-controls">
+            <div class="control-group">
+                <p class="control-label">1. LAYOUT</p>
+                <div class="layout-grid-btn">
+                    <button class="layout-btn" onclick="setLayout('layout-classic')">Strip V</button>
+                    <button class="layout-btn" onclick="setLayout('layout-2x2')">Grid 2x2</button>
+                    <button class="layout-btn" onclick="setLayout('layout-big1-small3')">Cinema</button>
+                    <button class="layout-btn" onclick="setLayout('layout-wide')">Wide</button>
+                    <button class="layout-btn" onclick="setLayout('layout-triple-v')">Triple</button>
+                    <button class="layout-btn" onclick="setLayout('layout-focus')">Focus</button>
+                </div>
+            </div>
+            <div class="control-group">
+                <p class="control-label">2. WARNA</p>
+                <div class="color-grid">
+                    <div class="color-dot" style="background:white" onclick="changeColor('white', '#8b4513')"></div>
+                    <div class="color-dot" style="background:black" onclick="changeColor('black', 'white')"></div>
+                    <div class="color-dot" style="background:#f8bbd0" onclick="changeColor('#f8bbd0', '#ad1457')"></div>
+                    <div class="color-dot" style="background:#bbdefb" onclick="changeColor('#bbdefb', '#1565c0')"></div>
+                    <div class="color-dot" style="background:#c8e6c9" onclick="changeColor('#c8e6c9', '#2e7d32')"></div>
+                    <div class="color-dot" style="background:#fff9c4" onclick="changeColor('#fff9c4', '#f9a825')"></div>
+                    <div class="color-dot" style="background:#263238" onclick="changeColor('#263238', '#eceff1')"></div>
+                    <div class="color-dot" style="background:#e1bee7" onclick="changeColor('#e1bee7', '#6a1b9a')"></div>
+                </div>
+            </div>
+            <div class="control-group">
+                <p class="control-label">3. BENTUK</p>
+                <div style="display: flex; gap: 8px; justify-content: center;">
+                    <button class="layout-btn" style="width: 45px;" onclick="changeShape('0px')">⬜</button>
+                    <button class="layout-btn" style="width: 45px;" onclick="changeShape('15px')">⚪</button>
+                    <button class="layout-btn" style="width: 45px;" onclick="changeShape('50%')">🔘</button>
+                </div>
+            </div>
+        </div>
+
+        <div style="text-align: center;">
+            <div class="strip-container layout-classic" id="mainStrip" onclick="savePhoto()">
+                <div class="strip-frame" id="slot-1"></div>
+                <div class="strip-frame" id="slot-2"></div>
+                <div class="strip-frame" id="slot-3"></div>
+                <div class="strip-frame" id="slot-4"></div>
+                <div class="strip-footer">
+                    <div class="slogan-box"><span class="slogan-text" id="sloganT">Capture Your Style</span></div>
+                    <span class="mhs-text" id="brandT">mhsjeps</span>
+                </div>
+            </div>
+            <p style="font-size: 10px; color: #8b4513; margin-top: 15px; font-weight:bold;">KLIK STRIP UNTUK SIMPAN</p>
+        </div>
+    </div>
+
+    <script>
+        // Logika JavaScript tetap sama agar tidak merusak fungsi asli
+        const video = document.getElementById('video');
+        const flash = document.getElementById('flash');
+        const strip = document.getElementById('mainStrip');
+        let photosCount = 0;
+        let currentFilter = 'none';
+        let currentRadius = '0px';
+
+        navigator.mediaDevices.getUserMedia({ video: true }).then(s => video.srcObject = s);
+
+        function setFilter(f, btn) {
+            currentFilter = f; video.style.filter = f;
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        function changeColor(bg, text) {
+            strip.style.backgroundColor = bg;
+            document.getElementById('sloganT').style.color = text;
+            document.getElementById('brandT').style.color = text;
+            document.querySelector('.slogan-box').style.borderColor = text;
+        }
+
+        function changeShape(radius) {
+            currentRadius = radius;
+            document.querySelectorAll('.strip-frame').forEach(f => f.style.borderRadius = radius);
+        }
+
+        function setLayout(layoutClass) {
+            strip.className = 'strip-container ' + layoutClass;
+            const slots = [1,2,3,4].map(id => document.getElementById('slot-'+id));
+            slots.forEach(s => { 
+                s.style.gridArea = "auto"; 
+                s.style.display = "flex"; 
+                s.style.borderRadius = currentRadius;
+                s.style.height = (layoutClass === 'layout-classic') ? "105px" : "85px"; 
+            });
+            if (layoutClass === 'layout-big1-small3') {
+                slots[0].style.gridArea = "a"; slots[0].style.height = "165px";
+                [1,2,3].forEach(i => slots[i].style.height = "75px");
+            } else if (layoutClass === 'layout-focus') {
+                slots[0].style.gridArea = "a"; slots[0].style.height = "180px";
+                slots[1].style.gridArea = "b"; slots[1].style.height = "86px";
+                slots[2].style.gridArea = "c"; slots[2].style.height = "86px";
+                slots[3].style.display = "none";
+            }
+        }
+
+        function takePhoto() {
+            if (photosCount >= 4) return;
+            let count = 3; document.getElementById('snapBtn').disabled = true;
+            const timer = setInterval(() => {
+                document.getElementById('countdown').innerText = count;
+                if (count === 0) {
+                    clearInterval(timer); document.getElementById('countdown').innerText = "";
+                    flash.classList.add('flash-active');
+                    setTimeout(() => flash.classList.remove('flash-active'), 300);
+                    capture();
+                }
+                count--;
+            }, 1000);
+        }
+
+        function capture() {
+            photosCount++;
+            const canvas = document.createElement('canvas');
+            canvas.width = 640; canvas.height = 480;
+            const ctx = canvas.getContext('2d');
+            ctx.filter = currentFilter;
+            ctx.translate(640, 0); ctx.scale(-1, 1);
+            ctx.drawImage(video, 0, 0, 640, 480);
+            const img = document.createElement('img');
+            img.src = canvas.toDataURL('image/png');
+            const slot = document.getElementById('slot-' + photosCount);
+            slot.innerHTML = ''; slot.appendChild(img);
+            if(photosCount < 4) {
+                document.getElementById('sessionInfo').innerText = "Siap memotret Foto ke-" + (photosCount + 1);
+                document.getElementById('snapBtn').disabled = false;
+            } else { 
+                document.getElementById('sessionInfo').innerText = "Selesai! Klik Strip untuk Simpan."; 
+            }
+        }
+
+        async function savePhoto() {
+            if (photosCount < 1) return alert("Ambil foto dulu!");
+            // Hilangkan animasi sejenak agar hasil render jernih
+            strip.style.animation = "none"; 
+            const canvas = await html2canvas(strip, { scale: 3 });
+            const link = document.createElement('a');
+            link.download = 'mhsjeps-full.png'; link.href = canvas.toDataURL(); link.click();
+            // Kembalikan animasi jika perlu
+        }
+
+        function resetAll() {
+            photosCount = 0;
+            for(let i=1; i<=4; i++) {
+                const s = document.getElementById('slot-' + i);
+                s.innerHTML = ""; s.style.display = "flex"; 
+            }
+            document.getElementById('sessionInfo').innerText = "Siap memotret Foto ke-1";
+            document.getElementById('snapBtn').disabled = false;
+            setLayout('layout-classic');
+        }
+    </script>
+</body>
+</html>
