@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>mhsjeps - Full Shake Studio</title>
+    <title>mhsjeps - Full Camera Fix</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <style>
-        /* --- 1. BACKGROUND --- */
+        /* --- 1. GLOBAL & BACKGROUND --- */
         * { margin: 0; padding: 0; box-sizing: border-box; }
         @keyframes bgMove { 0% { background-position: 0 0; } 100% { background-position: 100px 100px; } }
         body { 
@@ -18,7 +18,7 @@
             min-height: 100vh; padding: 10px; 
         }
 
-        /* --- 2. SEMUA ANIMASI SHAKE --- */
+        /* --- 2. INTERACTIVE ANIMATIONS --- */
         @keyframes universalShake {
             0% { transform: translate(0, 0) rotate(0deg); }
             25% { transform: translate(1.5px, 1px) rotate(1deg); }
@@ -26,40 +26,41 @@
             75% { transform: translate(-1.5px, 1px) rotate(1deg); }
             100% { transform: translate(0, 0) rotate(0deg); }
         }
-
-        /* Terapkan Shake ke SEMUA ICON, TOMBOL, & FRAME saat Hover */
-        .cat-top:hover, 
-        .layout-btn:hover, 
-        .color-dot:hover, 
-        .filter-btn:hover, 
-        .main-btn:hover, 
-        .cam-frame:hover, 
-        .strip-container:hover {
+        .cat-top:hover, .layout-btn:hover, .color-dot:hover, .filter-btn:hover, .main-btn:hover, .cam-frame:hover, .strip-container:hover {
             animation: universalShake 0.3s infinite ease-in-out;
             cursor: pointer;
         }
 
-        /* --- 3. HEADER DENGAN KUCING --- */
+        /* --- 3. HEADER --- */
         .header-wrapper { text-align: center; margin: 15px 0 25px 0; }
         .title-row { display: flex; align-items: center; justify-content: center; gap: 15px; }
         header h1 { font-family: 'Georgia', serif; font-size: 2.8rem; color: #8b4513; border-bottom: 4px double #8b4513; line-height: 1; }
-        
         .cat-top { width: 38px; height: 28px; background: #4a3b2a; border-radius: 12px 12px 4px 4px; position: relative; transition: 0.2s; }
         .cat-top::before, .cat-top::after { content: ''; position: absolute; top: -8px; border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 12px solid #4a3b2a; }
         .cat-top::before { left: 3px; transform: rotate(-15deg); } .cat-top::after { right: 3px; transform: rotate(15deg); }
         .eye { width: 4px; height: 4px; background: white; border-radius: 50%; position: absolute; top: 10px; }
 
-        /* --- 4. CONTAINER UTAMA --- */
+        /* --- 4. CAMERA AREA (FIXED) --- */
         .main-container { display: flex; gap: 20px; justify-content: center; align-items: flex-start; width: 100%; max-width: 1250px; }
         .cam-box { flex: 0 0 520px; text-align: center; }
         .cam-frame { background: #5d4037; padding: 12px; border: 6px solid #4e342e; position: relative; box-shadow: 8px 8px 0 rgba(0,0,0,0.1); transition: 0.2s; }
-        video { width: 490px; height: 368px; transform: scaleX(-1); background: #000; display: block; }
+        
+        /* FIX: object-fit cover agar kamera FULL di bingkai */
+        video { 
+            width: 490px; 
+            height: 368px; 
+            transform: scaleX(-1); 
+            background: #000; 
+            display: block; 
+            object-fit: cover; 
+        }
+
         #flash { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: white; opacity: 0; pointer-events: none; z-index: 20; }
         .flash-active { animation: flashAnim 0.3s ease-out; }
         @keyframes flashAnim { 0% { opacity: 0.8; } 100% { opacity: 0; } }
         #countdown { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #fff; font-size: 80px; font-weight: bold; z-index: 10; text-shadow: 2px 2px 10px rgba(0,0,0,0.5); }
 
-        /* --- 5. SIDEBAR KONTROL --- */
+        /* --- 5. SIDEBAR CONTROLS --- */
         .sidebar-controls { display: flex; flex-direction: column; gap: 12px; background: rgba(255,255,255,0.4); padding: 15px; border-radius: 12px; width: 210px; backdrop-filter: blur(5px); border: 1px solid rgba(139, 69, 19, 0.2); }
         .control-group { text-align: center; }
         .control-label { font-size: 10px; font-weight: bold; color: #8b4513; margin-bottom: 8px; border-bottom: 1px solid #8b4513; padding-bottom: 2px; }
@@ -68,22 +69,17 @@
         .color-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; justify-items: center; }
         .color-dot { width: 24px; height: 24px; border-radius: 50%; border: 1px solid #4a3b2a; transition: 0.1s; }
 
-        /* --- 6. PHOTO STRIP LAYOUTS --- */
-        .strip-container { 
-            background: white; padding: 20px 15px; border: 1px solid #ddd;
-            display: grid; gap: 8px; width: 170px; min-height: 400px;
-            box-shadow: 5px 5px 15px rgba(0,0,0,0.05); transition: 0.2s;
-        }
+        /* --- 6. PHOTO STRIP --- */
+        .strip-container { background: white; padding: 20px 15px; border: 1px solid #ddd; display: grid; gap: 8px; width: 170px; min-height: 400px; box-shadow: 5px 5px 15px rgba(0,0,0,0.05); transition: 0.2s; }
         .layout-classic { grid-template-columns: 1fr; width: 170px; }
         .layout-2x2 { grid-template-columns: 1fr 1fr; width: 260px; }
         .layout-big1-small3 { grid-template-areas: "a a a" "b c d"; grid-template-columns: repeat(3, 1fr); width: 280px; }
-        .layout-wide { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; width: 320px; }
+        .layout-wide { grid-template-columns: 1fr 1fr; width: 320px; }
         .layout-triple-v { grid-template-columns: repeat(3, 1fr); width: 300px; }
         .layout-focus { grid-template-areas: "a b" "a c"; grid-template-columns: 1.5fr 1fr; width: 260px; }
 
         .strip-frame { background: #eee; border: 1px solid #ccc; overflow: hidden; height: 105px; position: relative; }
         .strip-frame img { width: 100%; height: 100%; object-fit: cover; }
-
         .strip-footer { grid-column: 1 / -1; text-align: center; margin-top: 15px; }
         .slogan-box { display: inline-block; border-top: 3px double #8b4513; border-bottom: 3px double #8b4513; padding: 4px 10px; margin-bottom: 8px; }
         .slogan-text { display: block; font-size: 10px; font-weight: bold; color: #8b4513; }
@@ -176,7 +172,6 @@
     </div>
 
     <script>
-        // Logika JavaScript tetap sama agar tidak merusak fungsi asli
         const video = document.getElementById('video');
         const flash = document.getElementById('flash');
         const strip = document.getElementById('mainStrip');
@@ -208,9 +203,7 @@
             strip.className = 'strip-container ' + layoutClass;
             const slots = [1,2,3,4].map(id => document.getElementById('slot-'+id));
             slots.forEach(s => { 
-                s.style.gridArea = "auto"; 
-                s.style.display = "flex"; 
-                s.style.borderRadius = currentRadius;
+                s.style.gridArea = "auto"; s.style.display = "flex"; s.style.borderRadius = currentRadius;
                 s.style.height = (layoutClass === 'layout-classic') ? "105px" : "85px"; 
             });
             if (layoutClass === 'layout-big1-small3') {
@@ -239,18 +232,42 @@
             }, 1000);
         }
 
+        /* FIX: Logika Capture agar hasil di strip juga FULL */
         function capture() {
             photosCount++;
             const canvas = document.createElement('canvas');
-            canvas.width = 640; canvas.height = 480;
+            canvas.width = 490; 
+            canvas.height = 368;
             const ctx = canvas.getContext('2d');
+            
             ctx.filter = currentFilter;
-            ctx.translate(640, 0); ctx.scale(-1, 1);
-            ctx.drawImage(video, 0, 0, 640, 480);
+            ctx.translate(canvas.width, 0); 
+            ctx.scale(-1, 1);
+
+            const videoRatio = video.videoWidth / video.videoHeight;
+            const canvasRatio = canvas.width / canvas.height;
+            let sw, sh, sx, sy;
+
+            if (videoRatio > canvasRatio) {
+                sh = video.videoHeight;
+                sw = sh * canvasRatio;
+                sx = (video.videoWidth - sw) / 2;
+                sy = 0;
+            } else {
+                sw = video.videoWidth;
+                sh = sw / canvasRatio;
+                sx = 0;
+                sy = (video.videoHeight - sh) / 2;
+            }
+
+            ctx.drawImage(video, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+
             const img = document.createElement('img');
             img.src = canvas.toDataURL('image/png');
             const slot = document.getElementById('slot-' + photosCount);
-            slot.innerHTML = ''; slot.appendChild(img);
+            slot.innerHTML = ''; 
+            slot.appendChild(img);
+            
             if(photosCount < 4) {
                 document.getElementById('sessionInfo').innerText = "Siap memotret Foto ke-" + (photosCount + 1);
                 document.getElementById('snapBtn').disabled = false;
@@ -261,12 +278,10 @@
 
         async function savePhoto() {
             if (photosCount < 1) return alert("Ambil foto dulu!");
-            // Hilangkan animasi sejenak agar hasil render jernih
             strip.style.animation = "none"; 
             const canvas = await html2canvas(strip, { scale: 3 });
             const link = document.createElement('a');
-            link.download = 'mhsjeps-full.png'; link.href = canvas.toDataURL(); link.click();
-            // Kembalikan animasi jika perlu
+            link.download = 'mhsjeps-photobooth.png'; link.href = canvas.toDataURL(); link.click();
         }
 
         function resetAll() {
